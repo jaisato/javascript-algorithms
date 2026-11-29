@@ -22,7 +22,14 @@ function initCallbacks(callbacks = {}) {
   const allowTraversalCallback = (
     () => {
       const seen = {};
-      return ({ nextVertex }) => {
+      return ({ currentVertex, nextVertex }) => {
+        // The start vertex is nobody's nextVertex, so it never got here and
+        // was never marked: in an undirected graph - or any graph with an edge
+        // back to it - its first neighbour recursed into it again and DFS
+        // entered it twice. Every vertex that reaches currentVertex is visited,
+        // so marking it covers the start vertex and changes nothing for the rest.
+        seen[currentVertex.getKey()] = true;
+
         if (!seen[nextVertex.getKey()]) {
           seen[nextVertex.getKey()] = true;
           return true;
