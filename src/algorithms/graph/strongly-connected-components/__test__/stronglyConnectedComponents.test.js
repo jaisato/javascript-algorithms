@@ -99,4 +99,27 @@ describe('stronglyConnectedComponents', () => {
     expect(components[3][1].getKey()).toBe(vertexF.getKey());
     expect(components[3][2].getKey()).toBe(vertexE.getKey());
   });
+
+  it('should detect components made of edges both ways between two vertices', () => {
+    // A <-> B -> C <-> D: graph.reverse() used to throw on the second edge of
+    // each pair.
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+
+    const graph = new Graph(true);
+
+    graph
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexB, vertexA))
+      .addEdge(new GraphEdge(vertexB, vertexC))
+      .addEdge(new GraphEdge(vertexC, vertexD))
+      .addEdge(new GraphEdge(vertexD, vertexC));
+
+    const components = stronglyConnectedComponents(graph)
+      .map((component) => component.map((vertex) => vertex.getKey()).sort());
+
+    expect(components).toEqual([['A', 'B'], ['C', 'D']]);
+  });
 });

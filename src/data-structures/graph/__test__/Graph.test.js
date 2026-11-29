@@ -305,6 +305,35 @@ describe('Graph', () => {
     expect(graph.getNeighbors(vertexD)[0].getKey()).toBe(vertexC.getKey());
   });
 
+  it('should reverse a graph with edges both ways between two vertices', () => {
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+
+    const edgeAB = new GraphEdge(vertexA, vertexB);
+    const edgeBA = new GraphEdge(vertexB, vertexA);
+    const edgeBC = new GraphEdge(vertexB, vertexC);
+
+    const graph = new Graph(true);
+    graph
+      .addEdge(edgeAB)
+      .addEdge(edgeBA)
+      .addEdge(edgeBC);
+
+    // Reversing A_B one edge at a time made a second B_A and threw.
+    graph.reverse();
+
+    expect(graph.getAllEdges().map((edge) => edge.getKey()).sort()).toEqual(['A_B', 'B_A', 'C_B']);
+    expect(graph.getNeighbors(vertexA).map((vertex) => vertex.getKey())).toEqual(['B']);
+    expect(graph.getNeighbors(vertexB).map((vertex) => vertex.getKey())).toEqual(['A']);
+    expect(graph.getNeighbors(vertexC).map((vertex) => vertex.getKey())).toEqual(['B']);
+
+    // And back.
+    graph.reverse();
+
+    expect(graph.getAllEdges().map((edge) => edge.getKey()).sort()).toEqual(['A_B', 'B_A', 'B_C']);
+  });
+
   it('should return vertices indices', () => {
     const vertexA = new GraphVertex('A');
     const vertexB = new GraphVertex('B');
