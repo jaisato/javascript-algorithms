@@ -12,12 +12,14 @@ function findAllPaths(startVertex, paths = [], path = []) {
   currentPath.push(startVertex);
 
   // Generate visited set from path.
-  const visitedSet = currentPath.reduce((accumulator, vertex) => {
-    const updatedAccumulator = { ...accumulator };
-    updatedAccumulator[vertex.getKey()] = vertex;
-
-    return updatedAccumulator;
-  }, {});
+  //
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already visited, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedSet = Object.create(null);
+  currentPath.forEach((vertex) => {
+    visitedSet[vertex.getKey()] = vertex;
+  });
 
   // Get all unvisited neighbors of startVertex.
   const unvisitedNeighbors = startVertex.getNeighbors().filter((neighbor) => {

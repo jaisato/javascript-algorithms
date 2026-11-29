@@ -7,7 +7,10 @@ import depthFirstSearch from '../depth-first-search/depthFirstSearch';
  */
 function getVerticesSortedByDfsFinishTime(graph) {
   // Set of all visited vertices during DFS pass.
-  const visitedVerticesSet = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedVerticesSet = Object.create(null);
 
   // Stack of vertices by finish time.
   // All vertices in this stack are ordered by finished time in decreasing order.
@@ -16,7 +19,7 @@ function getVerticesSortedByDfsFinishTime(graph) {
   const verticesByDfsFinishTime = new Stack();
 
   // Set of all vertices we're going to visit.
-  const notVisitedVerticesSet = {};
+  const notVisitedVerticesSet = Object.create(null);
   graph.getAllVertices().forEach((vertex) => {
     notVisitedVerticesSet[vertex.getKey()] = vertex;
   });
@@ -67,7 +70,10 @@ function getSCCSets(graph, verticesByFinishTime) {
   let stronglyConnectedComponentsSet = [];
 
   // Visited vertices set.
-  const visitedVerticesSet = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedVerticesSet = Object.create(null);
 
   // Callbacks for DFS traversal.
   const dfsCallbacks = {

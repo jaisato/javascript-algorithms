@@ -6,13 +6,16 @@ import depthFirstSearch from '../depth-first-search/depthFirstSearch';
  */
 export default function topologicalSort(graph) {
   // Create a set of all vertices we want to visit.
-  const unvisitedSet = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const unvisitedSet = Object.create(null);
   graph.getAllVertices().forEach((vertex) => {
     unvisitedSet[vertex.getKey()] = vertex;
   });
 
   // Create a set for all vertices that we've already visited.
-  const visitedSet = {};
+  const visitedSet = Object.create(null);
 
   // Create a stack of already ordered vertices.
   const sortedStack = new Stack();

@@ -21,7 +21,10 @@ export default function prim(graph) {
   const edgesQueue = new PriorityQueue();
 
   // Set of vertices that has been already visited.
-  const visitedVertices = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedVertices = Object.create(null);
 
   // Vertex from which we will start graph traversal.
   const startVertex = graph.getAllVertices()[0];

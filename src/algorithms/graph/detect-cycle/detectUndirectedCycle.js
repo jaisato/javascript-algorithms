@@ -9,10 +9,13 @@ export default function detectUndirectedCycle(graph) {
   let cycle = null;
 
   // List of vertices that we have visited.
-  const visitedVertices = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedVertices = Object.create(null);
 
   // List of parents vertices for every visited vertex.
-  const parents = {};
+  const parents = Object.create(null);
 
   // Callbacks for DFS traversing.
   const callbacks = {
@@ -31,7 +34,7 @@ export default function detectUndirectedCycle(graph) {
     enterVertex: ({ currentVertex, previousVertex }) => {
       if (visitedVertices[currentVertex.getKey()]) {
         // Compile cycle path based on parents of previous vertices.
-        cycle = {};
+        cycle = Object.create(null);
 
         let currentCycleVertex = currentVertex;
         let previousCycleVertex = previousVertex;

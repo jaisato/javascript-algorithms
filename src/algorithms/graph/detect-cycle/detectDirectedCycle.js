@@ -10,18 +10,21 @@ export default function detectDirectedCycle(graph) {
 
   // Will store parents (previous vertices) for all visited nodes.
   // This will be needed in order to specify what path exactly is a cycle.
-  const dfsParentMap = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const dfsParentMap = Object.create(null);
 
   // White set (UNVISITED) contains all the vertices that haven't been visited at all.
-  const whiteSet = {};
+  const whiteSet = Object.create(null);
 
   // Gray set (VISITING) contains all the vertices that are being visited right now
   // (in current path).
-  const graySet = {};
+  const graySet = Object.create(null);
 
   // Black set (VISITED) contains all the vertices that has been fully visited.
   // Meaning that all children of the vertex has been visited.
-  const blackSet = {};
+  const blackSet = Object.create(null);
 
   // If we encounter vertex in gray set it means that we've found a cycle.
   // Because when vertex in gray set it means that its neighbors or its neighbors
@@ -39,7 +42,7 @@ export default function detectDirectedCycle(graph) {
       if (graySet[currentVertex.getKey()]) {
         // If current vertex already in grey set it means that cycle is detected.
         // Let's detect cycle path.
-        cycle = {};
+        cycle = Object.create(null);
 
         let currentCycleVertex = currentVertex;
         let previousCycleVertex = previousVertex;
