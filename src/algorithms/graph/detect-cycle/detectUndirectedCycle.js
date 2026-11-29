@@ -54,9 +54,18 @@ export default function detectUndirectedCycle(graph) {
     },
   };
 
-  // Start DFS traversing.
-  const startVertex = graph.getAllVertices()[0];
-  depthFirstSearch(graph, startVertex, callbacks);
+  // Start DFS traversing from every vertex an earlier pass has not reached.
+  //
+  // One pass only covers the connected component of the vertex it starts
+  // from. It used to be the only pass, from the first vertex, so a cycle in
+  // any other component went unnoticed: with A - B and C - D - E - C this
+  // returned null while detectUndirectedCycleUsingDisjointSet() said true. It
+  // also means an empty graph returns null instead of throwing.
+  graph.getAllVertices().forEach((startVertex) => {
+    if (!cycle && !visitedVertices[startVertex.getKey()]) {
+      depthFirstSearch(graph, startVertex, callbacks);
+    }
+  });
 
   return cycle;
 }
