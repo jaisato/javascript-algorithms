@@ -36,6 +36,16 @@ export default function detectUndirectedCycle(graph) {
         // Compile cycle path based on parents of previous vertices.
         cycle = Object.create(null);
 
+        // Reached again from its own parent: a second edge between the two
+        // (A_B and B_A), so they are the whole cycle. The walk below goes up
+        // from previousVertex looking for currentVertex, which here is below
+        // it, and ran off the root with a TypeError.
+        if (parents[currentVertex.getKey()] === previousVertex) {
+          cycle[currentVertex.getKey()] = previousVertex;
+          cycle[previousVertex.getKey()] = currentVertex;
+          return;
+        }
+
         let currentCycleVertex = currentVertex;
         let previousCycleVertex = previousVertex;
 

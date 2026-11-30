@@ -71,4 +71,25 @@ describe('detectUndirectedCycle', () => {
 
     expect(detectUndirectedCycle(graph)).toBeNull();
   });
+
+  it('should detect the cycle of two edges between the same two vertices', () => {
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+
+    // A - B on its own, then C - D twice (C_D and D_C). It used to throw a
+    // TypeError; in the first component too.
+    const graph = new Graph();
+    graph
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexB, vertexC))
+      .addEdge(new GraphEdge(vertexC, vertexD))
+      .addEdge(new GraphEdge(vertexD, vertexC));
+
+    expect(detectUndirectedCycle(graph)).toEqual({
+      C: vertexD,
+      D: vertexC,
+    });
+  });
 });
