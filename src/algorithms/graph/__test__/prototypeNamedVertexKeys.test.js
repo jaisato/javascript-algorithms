@@ -177,6 +177,16 @@ describe('graph algorithms with prototype-named vertex keys', () => {
     });
 
     expect(path).toEqual([0, 1, 2, 3]);
+
+    // C - A - B - D: "__proto__" is now an end of the path, one of the two
+    // odd-ranked vertices. In a plain object it was not stored, only one was
+    // counted and there was no path.
+    const edges = [[2, 0], [0, 1], [1, 3]];
+    const fromProto = expectSameResultWithPrototypeKeys(false, edges, (graph) => {
+      return eulerianPath(graph).map(vertexPosition);
+    });
+
+    expect(fromProto).toEqual([2, 0, 1, 3]);
   });
 
   it('hamiltonian cycles and the travelling salesman tour cover every vertex', () => {
