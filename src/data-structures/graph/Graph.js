@@ -139,11 +139,19 @@ export default class Graph {
    * @return {Graph}
    */
   reverse() {
-    /** @param {GraphEdge} edge */
-    this.getAllEdges().forEach((edge) => {
-      // Delete straight edge from graph and from vertices.
-      this.deleteEdge(edge);
+    // Every edge comes out first and only then do they go back reversed.
+    // Doing it one edge at a time put A_B back as B_A while the original B_A
+    // was still in the graph, so any graph with edges both ways between two
+    // vertices - the smallest strongly connected component there is - threw
+    // 'Edge has already been added before', and stronglyConnectedComponents()
+    // with it.
+    const edges = this.getAllEdges();
 
+    // Delete straight edges from graph and from vertices.
+    edges.forEach((edge) => this.deleteEdge(edge));
+
+    /** @param {GraphEdge} edge */
+    edges.forEach((edge) => {
       // Reverse the edge.
       edge.reverse();
 

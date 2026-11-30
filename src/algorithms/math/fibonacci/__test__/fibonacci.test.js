@@ -13,4 +13,12 @@ describe('fibonacci', () => {
     expect(fibonacci(9)).toEqual([1, 1, 2, 3, 5, 8, 13, 21, 34]);
     expect(fibonacci(10)).toEqual([1, 1, 2, 3, 5, 8, 13, 21, 34, 55]);
   });
+
+  it('should return no numbers for zero and refuse counts that are not whole', () => {
+    // fibonacci(0) used to loop for ever, growing the array as it went.
+    expect(fibonacci(0)).toEqual([]);
+    expect(() => fibonacci(-1)).toThrow();
+    expect(() => fibonacci(2.5)).toThrow();
+    expect(() => fibonacci(NaN)).toThrow();
+  });
 });

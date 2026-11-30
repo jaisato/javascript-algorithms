@@ -4,8 +4,11 @@
  * @return {{distances, previousVertices}}
  */
 export default function bellmanFord(graph, startVertex) {
-  const distances = {};
-  const previousVertices = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const distances = Object.create(null);
+  const previousVertices = Object.create(null);
 
   // Init all distances with infinity assuming that currently we can't reach
   // any of the vertices except start one.

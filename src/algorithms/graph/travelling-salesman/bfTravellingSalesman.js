@@ -12,12 +12,14 @@ function findAllPaths(startVertex, paths = [], path = []) {
   currentPath.push(startVertex);
 
   // Generate visited set from path.
-  const visitedSet = currentPath.reduce((accumulator, vertex) => {
-    const updatedAccumulator = { ...accumulator };
-    updatedAccumulator[vertex.getKey()] = vertex;
-
-    return updatedAccumulator;
-  }, {});
+  //
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already visited, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedSet = Object.create(null);
+  currentPath.forEach((vertex) => {
+    visitedSet[vertex.getKey()] = vertex;
+  });
 
   // Get all unvisited neighbors of startVertex.
   const unvisitedNeighbors = startVertex.getNeighbors().filter((neighbor) => {
@@ -57,6 +59,13 @@ function getCycleWeight(adjacencyMatrix, verticesIndices, cycle) {
     weight += adjacencyMatrix[fromVertexIndex][toVertexIndex];
   }
 
+  // And the edge from the last vertex back to the first one, which closes the
+  // tour. Without it this was the weight of a path, not of a cycle, so the
+  // cheapest path won even when its way back was the dearest edge in the graph.
+  const lastVertexIndex = verticesIndices[cycle[cycle.length - 1].getKey()];
+  const firstVertexIndex = verticesIndices[cycle[0].getKey()];
+  weight += adjacencyMatrix[lastVertexIndex][firstVertexIndex];
+
   return weight;
 }
 
@@ -74,13 +83,21 @@ export default function bfTravellingSalesman(graph) {
   // Generate all possible paths from startVertex.
   const allPossiblePaths = findAllPaths(startVertex);
 
-  // Filter out paths that are not cycles.
+  // Filter out paths that are not tours: they have to visit every vertex and
+  // be able to get back to the start.
+  //
+  // findAllPaths() also returns the paths that got stuck - every neighbour of
+  // their last vertex already visited - before visiting everything. One of
+  // those whose last vertex links back to the start passed for a tour, and
+  // being shorter it usually won: A -> B -> A came back as the answer in a
+  // graph where C and D were reachable too.
+  const verticesCount = graph.getAllVertices().length;
   const allPossibleCycles = allPossiblePaths.filter((path) => {
     /** @var {GraphVertex} */
     const lastVertex = path[path.length - 1];
     const lastVertexNeighbors = lastVertex.getNeighbors();
 
-    return lastVertexNeighbors.includes(startVertex);
+    return path.length === verticesCount && lastVertexNeighbors.includes(startVertex);
   });
 
   // Go through all possible cycles and pick the one with minimum overall tour weight.

@@ -8,8 +8,15 @@ export default class CountingSort extends Sort {
    */
   sort(originalArray, smallestElement = undefined, biggestElement = undefined) {
     // Init biggest and smallest elements in array in order to build number bucket array later.
-    let detectedSmallestElement = smallestElement || 0;
-    let detectedBiggestElement = biggestElement || 0;
+    //
+    // Whatever is not given is detected from the elements themselves. It used
+    // to start from 0 instead, so the buckets spanned 0..biggest (or
+    // smallest..0) rather than smallest..biggest: their number - and the time
+    // spent filling and adding them up - grew with how big the values were, not
+    // with how far apart. Three numbers around twenty million took twenty
+    // million buckets, and values past 2^32 an array too long to exist.
+    let detectedSmallestElement = smallestElement;
+    let detectedBiggestElement = biggestElement;
 
     if (smallestElement === undefined || biggestElement === undefined) {
       originalArray.forEach((element) => {
@@ -17,15 +24,26 @@ export default class CountingSort extends Sort {
         this.callbacks.visitingCallback(element);
 
         // Detect biggest element.
-        if (this.comparator.greaterThan(element, detectedBiggestElement)) {
+        if (
+          detectedBiggestElement === undefined
+          || this.comparator.greaterThan(element, detectedBiggestElement)
+        ) {
           detectedBiggestElement = element;
         }
 
         // Detect smallest element.
-        if (this.comparator.lessThan(element, detectedSmallestElement)) {
+        if (
+          detectedSmallestElement === undefined
+          || this.comparator.lessThan(element, detectedSmallestElement)
+        ) {
           detectedSmallestElement = element;
         }
       });
+    }
+
+    // An empty array, and no bounds given to size the buckets with.
+    if (detectedSmallestElement === undefined || detectedBiggestElement === undefined) {
+      return [];
     }
 
     // Init buckets array.

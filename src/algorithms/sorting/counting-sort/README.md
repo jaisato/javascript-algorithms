@@ -58,7 +58,7 @@ zero.
 
 | Name                  | Best            | Average             | Worst               | Memory    | Stable    | Comments  |
 | --------------------- | :-------------: | :-----------------: | :-----------------: | :-------: | :-------: | :-------- |
-| **Counting sort**     | n + r           | n + r               | n + r               | n + r     | Yes       | r - biggest number in array |
+| **Counting sort**     | n + r           | n + r               | n + r               | n + r     | Yes       | r - range of numbers in array (biggest - smallest + 1) |
 
 ## References
 

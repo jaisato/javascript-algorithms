@@ -21,10 +21,13 @@ class VisitMetadata {
  */
 export default function articulationPoints(graph) {
   // Set of vertices we've already visited during DFS.
-  const visitedSet = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedSet = Object.create(null);
 
   // Set of articulation points.
-  const articulationPointsSet = {};
+  const articulationPointsSet = Object.create(null);
 
   // Time needed to discover to the current vertex.
   let discoveryTime = 0;

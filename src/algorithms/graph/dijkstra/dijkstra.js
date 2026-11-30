@@ -14,9 +14,12 @@ import PriorityQueue from '../../../data-structures/priority-queue/PriorityQueue
  */
 export default function dijkstra(graph, startVertex) {
   // Init helper variables that we will need for Dijkstra algorithm.
-  const distances = {};
-  const visitedVertices = {};
-  const previousVertices = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const distances = Object.create(null);
+  const visitedVertices = Object.create(null);
+  const previousVertices = Object.create(null);
   const queue = new PriorityQueue();
 
   // Init all distances with infinity assuming that currently we can't reach

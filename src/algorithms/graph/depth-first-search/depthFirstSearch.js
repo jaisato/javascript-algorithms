@@ -21,8 +21,18 @@ function initCallbacks(callbacks = {}) {
 
   const allowTraversalCallback = (
     () => {
-      const seen = {};
-      return ({ nextVertex }) => {
+      // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+      // "toString" found the inherited function and read as already there, and
+      // "__proto__" could not be stored at all (see Graph, which does the same).
+      const seen = Object.create(null);
+      return ({ currentVertex, nextVertex }) => {
+        // The start vertex is nobody's nextVertex, so it never got here and
+        // was never marked: in an undirected graph - or any graph with an edge
+        // back to it - its first neighbour recursed into it again and DFS
+        // entered it twice. Every vertex that reaches currentVertex is visited,
+        // so marking it covers the start vertex and changes nothing for the rest.
+        seen[currentVertex.getKey()] = true;
+
         if (!seen[nextVertex.getKey()]) {
           seen[nextVertex.getKey()] = true;
           return true;

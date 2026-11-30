@@ -10,13 +10,16 @@ export default function eulerianPath(graph) {
   const eulerianPathVertices = [];
 
   // Set that contains all vertices with even rank (number of neighbors).
-  const evenRankVertices = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const evenRankVertices = Object.create(null);
 
   // Set that contains all vertices with odd rank (number of neighbors).
-  const oddRankVertices = {};
+  const oddRankVertices = Object.create(null);
 
   // Set of all not visited edges.
-  const notVisitedEdges = {};
+  const notVisitedEdges = Object.create(null);
   graph.getAllEdges().forEach((vertex) => {
     notVisitedEdges[vertex.getKey()] = vertex;
   });

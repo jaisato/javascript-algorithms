@@ -9,10 +9,13 @@ export default function detectUndirectedCycle(graph) {
   let cycle = null;
 
   // List of vertices that we have visited.
-  const visitedVertices = {};
+  // Keyed by vertex key, so no prototype: a vertex called "constructor" or
+  // "toString" found the inherited function and read as already there, and
+  // "__proto__" could not be stored at all (see Graph, which does the same).
+  const visitedVertices = Object.create(null);
 
   // List of parents vertices for every visited vertex.
-  const parents = {};
+  const parents = Object.create(null);
 
   // Callbacks for DFS traversing.
   const callbacks = {
@@ -31,7 +34,17 @@ export default function detectUndirectedCycle(graph) {
     enterVertex: ({ currentVertex, previousVertex }) => {
       if (visitedVertices[currentVertex.getKey()]) {
         // Compile cycle path based on parents of previous vertices.
-        cycle = {};
+        cycle = Object.create(null);
+
+        // Reached again from its own parent: a second edge between the two
+        // (A_B and B_A), so they are the whole cycle. The walk below goes up
+        // from previousVertex looking for currentVertex, which here is below
+        // it, and ran off the root with a TypeError.
+        if (parents[currentVertex.getKey()] === previousVertex) {
+          cycle[currentVertex.getKey()] = previousVertex;
+          cycle[previousVertex.getKey()] = currentVertex;
+          return;
+        }
 
         let currentCycleVertex = currentVertex;
         let previousCycleVertex = previousVertex;
@@ -51,9 +64,18 @@ export default function detectUndirectedCycle(graph) {
     },
   };
 
-  // Start DFS traversing.
-  const startVertex = graph.getAllVertices()[0];
-  depthFirstSearch(graph, startVertex, callbacks);
+  // Start DFS traversing from every vertex an earlier pass has not reached.
+  //
+  // One pass only covers the connected component of the vertex it starts
+  // from. It used to be the only pass, from the first vertex, so a cycle in
+  // any other component went unnoticed: with A - B and C - D - E - C this
+  // returned null while detectUndirectedCycleUsingDisjointSet() said true. It
+  // also means an empty graph returns null instead of throwing.
+  graph.getAllVertices().forEach((startVertex) => {
+    if (!cycle && !visitedVertices[startVertex.getKey()]) {
+      depthFirstSearch(graph, startVertex, callbacks);
+    }
+  });
 
   return cycle;
 }

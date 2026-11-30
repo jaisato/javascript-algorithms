@@ -40,6 +40,23 @@ describe('CountingSort', () => {
     expect(visitingCallback).toHaveBeenCalledTimes(40);
   });
 
+  it('should size the buckets by the range of the numbers, not by their size', () => {
+    const sorter = new CountingSort();
+
+    // The buckets used to start at 0 whatever the numbers, so these asked for
+    // five billion of them - more than an array can hold, a RangeError - for a
+    // range of three.
+    expect(sorter.sort([5000000002, 5000000000, 5000000001, 5000000000]))
+      .toEqual([5000000000, 5000000000, 5000000001, 5000000002]);
+    expect(sorter.sort([-5000000000, -5000000002, -5000000001]))
+      .toEqual([-5000000002, -5000000001, -5000000000]);
+
+    // One bound given: the other one still comes from the numbers.
+    expect(sorter.sort([5000000001, 5000000000], 5000000000)).toEqual([5000000000, 5000000001]);
+    expect(sorter.sort([5000000001, 5000000000], undefined, 5000000001))
+      .toEqual([5000000000, 5000000001]);
+  });
+
   it('should visit EQUAL array element specified number of times', () => {
     SortTester.testAlgorithmTimeComplexity(
       CountingSort,

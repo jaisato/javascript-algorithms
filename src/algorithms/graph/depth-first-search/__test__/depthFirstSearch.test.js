@@ -162,4 +162,32 @@ describe('depthFirstSearch', () => {
       expect(params.previousVertex).toEqual(leaveVertexParamsMap[callIndex].previousVertex);
     }
   });
+
+  it('should enter the start vertex only once in an undirected graph', () => {
+    // Undirected, so every edge also leads back to where it came from: B is
+    // A's neighbour and A is B's.
+    const graph = new Graph();
+
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+
+    graph
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexA, vertexC))
+      .addEdge(new GraphEdge(vertexB, vertexD));
+
+    const entered = [];
+    const left = [];
+    depthFirstSearch(graph, vertexA, {
+      enterVertex: ({ currentVertex }) => entered.push(currentVertex.getKey()),
+      leaveVertex: ({ currentVertex }) => left.push(currentVertex.getKey()),
+    });
+
+    // It used to be A, B, A, C, D: B recursed into A again, and C was reached
+    // from that second A.
+    expect(entered).toEqual(['A', 'B', 'D', 'C']);
+    expect(left).toEqual(['D', 'B', 'C', 'A']);
+  });
 });

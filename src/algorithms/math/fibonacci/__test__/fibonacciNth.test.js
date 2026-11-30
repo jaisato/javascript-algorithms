@@ -30,4 +30,12 @@ describe('fibonacciNth', () => {
     expect(fibonacciNth(80)).toBe(23416728348467684);
     expect(fibonacciNth(90)).toBe(2880067194370816000);
   });
+
+  it('should return F(0) = 0 and refuse positions that are not whole', () => {
+    // fibonacciNth(0) used to loop for ever.
+    expect(fibonacciNth(0)).toBe(0);
+    expect(() => fibonacciNth(-1)).toThrow();
+    expect(() => fibonacciNth(1.5)).toThrow();
+    expect(() => fibonacciNth(NaN)).toThrow();
+  });
 });
