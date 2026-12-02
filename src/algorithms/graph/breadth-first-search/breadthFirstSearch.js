@@ -17,7 +17,11 @@ import Queue from '../../../data-structures/queue/Queue';
  * @returns {Callbacks}
  */
 function initCallbacks(callbacks = {}) {
-  const initiatedCallback = callbacks;
+  // A new object: the defaults used to be written into the caller's one, so
+  // a second search with the same object reused the first search's default
+  // allowTraversal, which had already seen every vertex, and stopped at the
+  // start vertex.
+  const initiatedCallback = {};
 
   const stubCallback = () => {};
 
