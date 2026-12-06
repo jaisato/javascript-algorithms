@@ -134,6 +134,13 @@ export default function stronglyConnectedComponents(graph) {
   // Reverse the graph.
   graph.reverse();
 
-  // Do DFS once again on reversed graph.
-  return getSCCSets(graph, verticesByFinishTime);
+  // Do DFS once again on reversed graph, and turn it back afterwards: it is the
+  // caller's graph, and it used to be left reversed, so whatever used it next
+  // (another algorithm, or the caller walking its edges) saw every edge
+  // pointing the other way.
+  try {
+    return getSCCSets(graph, verticesByFinishTime);
+  } finally {
+    graph.reverse();
+  }
 }
