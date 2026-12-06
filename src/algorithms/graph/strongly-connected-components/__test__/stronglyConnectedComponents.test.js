@@ -122,4 +122,28 @@ describe('stronglyConnectedComponents', () => {
 
     expect(components).toEqual([['A', 'B'], ['C', 'D']]);
   });
+
+  it('should leave the graph with its edges as they were', () => {
+    // The second pass reverses the graph; it used to stay reversed, so a second
+    // look at A -> B -> C found B -> A and C -> B.
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+
+    const edgeAB = new GraphEdge(vertexA, vertexB);
+    const edgeBC = new GraphEdge(vertexB, vertexC);
+
+    const graph = new Graph(true);
+
+    graph
+      .addEdge(edgeAB)
+      .addEdge(edgeBC);
+
+    stronglyConnectedComponents(graph);
+
+    expect(graph.getAllEdges().map((edge) => edge.getKey())).toEqual(['A_B', 'B_C']);
+    expect(edgeAB.startVertex).toBe(vertexA);
+    expect(vertexA.getNeighbors()).toEqual([vertexB]);
+    expect(vertexC.getNeighbors()).toEqual([]);
+  });
 });

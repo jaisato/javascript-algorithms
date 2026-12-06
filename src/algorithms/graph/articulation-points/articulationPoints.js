@@ -32,8 +32,8 @@ export default function articulationPoints(graph) {
   // Time needed to discover to the current vertex.
   let discoveryTime = 0;
 
-  // Peek the start vertex for DFS traversal.
-  const startVertex = graph.getAllVertices()[0];
+  // Root of the DFS tree being walked: one per component (see below).
+  let startVertex = null;
 
   const dfsCallbacks = {
     /**
@@ -109,8 +109,16 @@ export default function articulationPoints(graph) {
     },
   };
 
-  // Do Depth First Search traversal over submitted graph.
-  depthFirstSearch(graph, startVertex, dfsCallbacks);
+  // Do Depth First Search traversal from every vertex not visited yet. Only the
+  // component of the first vertex used to be searched, so a graph in several
+  // pieces lost the articulation points of all the others, and an empty graph
+  // threw a TypeError. Each DFS tree has its own root, with its own children.
+  graph.getAllVertices().forEach((vertex) => {
+    if (!visitedSet[vertex.getKey()]) {
+      startVertex = vertex;
+      depthFirstSearch(graph, startVertex, dfsCallbacks);
+    }
+  });
 
   return articulationPointsSet;
 }

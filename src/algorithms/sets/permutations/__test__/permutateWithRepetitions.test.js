@@ -49,4 +49,17 @@ describe('permutateWithRepetitions', () => {
     const permutations4 = permutateWithRepetitions(['A', 'B', 'C', 'D']);
     expect(permutations4.length).toBe(4 * 4 * 4 * 4);
   });
+
+  it('should give the empty permutation for length 0', () => {
+    // From 0 the recursion went on below 1 until the stack overflowed; an
+    // empty set of options has length 0 by default.
+    expect(permutateWithRepetitions([])).toEqual([[]]);
+    expect(permutateWithRepetitions(['A', 'B'], 0)).toEqual([[]]);
+    expect(permutateWithRepetitions([], 2)).toEqual([]);
+  });
+
+  it('should throw for a length that is negative or not whole', () => {
+    expect(() => permutateWithRepetitions(['A', 'B'], -1)).toThrow('length -1');
+    expect(() => permutateWithRepetitions(['A', 'B'], 1.5)).toThrow('length 1.5');
+  });
 });

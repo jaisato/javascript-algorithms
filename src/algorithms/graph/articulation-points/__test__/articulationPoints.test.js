@@ -229,4 +229,48 @@ describe('articulationPoints', () => {
     expect(articulationPointsSet.length).toBe(1);
     expect(articulationPointsSet[0].getKey()).toBe(vertexC.getKey());
   });
+
+  it('should find articulation points in every component of the graph', () => {
+    // A - B - C and D - E - F, with no edge between them: the search used to
+    // start from the first vertex only and miss E.
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+    const vertexE = new GraphVertex('E');
+    const vertexF = new GraphVertex('F');
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexB, vertexC))
+      .addEdge(new GraphEdge(vertexD, vertexE))
+      .addEdge(new GraphEdge(vertexE, vertexF));
+
+    expect(Object.keys(articulationPoints(graph)).sort()).toEqual(['B', 'E']);
+  });
+
+  it('should check the root of each component on its own children', () => {
+    // A - B is a component whose root A has one child, so A is no
+    // articulation point; C is the root of C - D, C - E and has two.
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+    const vertexE = new GraphVertex('E');
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexC, vertexD))
+      .addEdge(new GraphEdge(vertexC, vertexE));
+
+    expect(Object.keys(articulationPoints(graph))).toEqual(['C']);
+  });
+
+  it('should find no articulation points in an empty graph', () => {
+    expect(Object.keys(articulationPoints(new Graph()))).toEqual([]);
+  });
 });

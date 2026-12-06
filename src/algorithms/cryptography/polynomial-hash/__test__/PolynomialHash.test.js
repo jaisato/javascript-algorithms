@@ -41,6 +41,31 @@ describe('PolynomialHash', () => {
     });
   });
 
+  it('should roll over characters outside the BMP as hash() reads them', () => {
+    // roll() went by UTF-16 code units and hash() by code points, so a frame
+    // with an emoji or U+20000 rolled to a different hash than its own.
+    const chars = Array.from('popularised in the \u{20005} \u{20000}1960s 😀 with 😀😃 Letraset');
+
+    [[37, 101], [3251, 79]].forEach(([base, modulus]) => {
+      const polynomialHash = new PolynomialHash({ base, modulus });
+
+      [1, 3, 8].forEach((frameSize) => {
+        let previousWord = chars.slice(0, frameSize).join('');
+        let previousHash = polynomialHash.hash(previousWord);
+
+        for (let frameShift = 1; frameShift <= chars.length - frameSize; frameShift += 1) {
+          const currentWord = chars.slice(frameShift, frameShift + frameSize).join('');
+          const currentHash = polynomialHash.hash(currentWord);
+
+          expect(polynomialHash.roll(previousHash, previousWord, currentWord)).toBe(currentHash);
+
+          previousWord = currentWord;
+          previousHash = currentHash;
+        }
+      });
+    });
+  });
+
   it('should generate numeric hashed less than 100', () => {
     const polynomialHash = new PolynomialHash({ modulus: 100 });
 

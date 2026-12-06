@@ -61,4 +61,15 @@ describe('combineWithoutRepetitions', () => {
     // This one is just to see one of the way of Pascal's triangle application.
     expect(combinations.length).toBe(pascalTriangle(n)[r]);
   });
+
+  it('should give the empty combination for length 0', () => {
+    // C(n, 0) = 1, as combineWithRepetitions() gives it.
+    expect(combineWithoutRepetitions(['A', 'B'], 0)).toEqual([[]]);
+    expect(combineWithoutRepetitions([], 0)).toEqual([[]]);
+  });
+
+  it('should throw for a length that is negative or not whole', () => {
+    expect(() => combineWithoutRepetitions(['A', 'B'], -1)).toThrow('length -1');
+    expect(() => combineWithoutRepetitions(['A', 'B'], 1.5)).toThrow('length 1.5');
+  });
 });

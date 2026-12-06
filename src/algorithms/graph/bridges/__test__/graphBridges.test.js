@@ -200,4 +200,41 @@ describe('graphBridges', () => {
     expect(bridges.length).toBe(1);
     expect(bridges[0].getKey()).toBe(edgeCD.getKey());
   });
+
+  it('should find bridges in every component of the graph', () => {
+    // A - B - C and D - E - F, with no edge between them: the search used to
+    // start from the first vertex only and miss D_E and E_F.
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+    const vertexE = new GraphVertex('E');
+    const vertexF = new GraphVertex('F');
+
+    const edgeAB = new GraphEdge(vertexA, vertexB);
+    const edgeBC = new GraphEdge(vertexB, vertexC);
+    const edgeDE = new GraphEdge(vertexD, vertexE);
+    const edgeEF = new GraphEdge(vertexE, vertexF);
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(edgeAB)
+      .addEdge(edgeBC)
+      .addEdge(edgeDE)
+      .addEdge(edgeEF);
+
+    const bridges = Object.keys(graphBridges(graph)).sort();
+
+    expect(bridges).toEqual([
+      edgeAB.getKey(),
+      edgeBC.getKey(),
+      edgeDE.getKey(),
+      edgeEF.getKey(),
+    ]);
+  });
+
+  it('should find no bridges in an empty graph', () => {
+    expect(Object.keys(graphBridges(new Graph()))).toEqual([]);
+  });
 });
