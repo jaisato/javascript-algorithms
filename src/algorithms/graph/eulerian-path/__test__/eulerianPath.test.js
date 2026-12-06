@@ -136,4 +136,34 @@ describe('eulerianPath', () => {
     expect(eulerianPathSet[8].getKey()).toBe(vertexG.getKey());
     expect(eulerianPathSet[9].getKey()).toBe(vertexF.getKey());
   });
+
+  it('should not take a bridge once the first vertex has no edges left', () => {
+    // X - V, V - B (the bridge), the cycles V - C - D and B - E - F. After
+    // X - V the first vertex, X, had no edges left, and bridges were only
+    // looked for from it: none were found, V took V - B first, and the walk
+    // ended at B with V - C - D still to go, failing on an undefined edge.
+    const vertexX = new GraphVertex('X');
+    const vertexV = new GraphVertex('V');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+    const vertexD = new GraphVertex('D');
+    const vertexE = new GraphVertex('E');
+    const vertexF = new GraphVertex('F');
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(new GraphEdge(vertexX, vertexV))
+      .addEdge(new GraphEdge(vertexV, vertexB))
+      .addEdge(new GraphEdge(vertexV, vertexC))
+      .addEdge(new GraphEdge(vertexC, vertexD))
+      .addEdge(new GraphEdge(vertexD, vertexV))
+      .addEdge(new GraphEdge(vertexB, vertexE))
+      .addEdge(new GraphEdge(vertexE, vertexF))
+      .addEdge(new GraphEdge(vertexF, vertexB));
+
+    const path = eulerianPath(graph).map((vertex) => vertex.getKey()).join('');
+
+    expect(path).toBe('XVCDVBEFB');
+  });
 });

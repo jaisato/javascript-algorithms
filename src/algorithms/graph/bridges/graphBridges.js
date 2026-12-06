@@ -27,9 +27,6 @@ export default function graphBridges(graph) {
   // Time needed to discover to the current vertex.
   let discoveryTime = 0;
 
-  // Peek the start vertex for DFS traversal.
-  const startVertex = graph.getAllVertices()[0];
-
   const dfsCallbacks = {
     /**
      * @param {GraphVertex} currentVertex
@@ -91,8 +88,17 @@ export default function graphBridges(graph) {
     },
   };
 
-  // Do Depth First Search traversal over submitted graph.
-  depthFirstSearch(graph, startVertex, dfsCallbacks);
+  // Do Depth First Search traversal from every vertex not visited yet. Only the
+  // component of the first vertex used to be searched, so a graph in several
+  // pieces lost the bridges of all the others, and an empty graph threw a
+  // TypeError. eulerianPath() suffered too: once its walk had used up every
+  // edge of the first vertex, it got no bridges at all, could take one, and
+  // was left stranded with edges still to walk.
+  graph.getAllVertices().forEach((vertex) => {
+    if (!visitedSet[vertex.getKey()]) {
+      depthFirstSearch(graph, vertex, dfsCallbacks);
+    }
+  });
 
   return bridges;
 }
