@@ -50,10 +50,9 @@ export default function eulerianPath(graph) {
   let startVertex = null;
 
   if (isCircuit) {
-    // For Eulerian Circuit it doesn't matter from what vertex to start thus we'll just
-    // peek a first node.
-    const evenVertexKey = Object.keys(evenRankVertices)[0];
-    startVertex = evenRankVertices[evenVertexKey];
+    // For Eulerian Circuit it doesn't matter from what vertex to start, as long as it
+    // has edges: an isolated vertex (degree 0, so even) leaves the walk nowhere to go.
+    startVertex = Object.values(evenRankVertices).find((vertex) => vertex.getDegree() > 0);
   } else {
     // For Eulerian Path we need to start from one of two odd-degree vertices.
     const oddVertexKey = Object.keys(oddRankVertices)[0];

@@ -211,4 +211,24 @@ describe('eulerianPath', () => {
       'A_B', 'B_C', 'C_A', 'D_E', 'E_F', 'F_D',
     ]);
   });
+
+  it('should not start the circuit from a vertex with no edges', () => {
+    // An isolated vertex has degree 0, so it is even, and when it came first the
+    // walk started there: the edges were reported as not connected.
+    const [vertexZ, vertexA, vertexB, vertexC] = 'ZABC'
+      .split('')
+      .map((key) => new GraphVertex(key));
+
+    const graph = new Graph();
+
+    graph
+      .addVertex(vertexZ)
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexB, vertexC))
+      .addEdge(new GraphEdge(vertexC, vertexA));
+
+    const path = eulerianPath(graph).map((vertex) => vertex.getKey()).join('');
+
+    expect(path).toBe('ABCA');
+  });
 });
