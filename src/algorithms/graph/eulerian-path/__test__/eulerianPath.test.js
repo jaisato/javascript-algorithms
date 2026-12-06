@@ -166,4 +166,49 @@ describe('eulerianPath', () => {
 
     expect(path).toBe('XVCDVBEFB');
   });
+
+  it('should give the graph its edges back, in their order', () => {
+    // The walk deletes each edge it takes; the graph used to end up empty.
+    const vertexA = new GraphVertex('A');
+    const vertexB = new GraphVertex('B');
+    const vertexC = new GraphVertex('C');
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexB, vertexC))
+      .addEdge(new GraphEdge(vertexC, vertexA));
+
+    const path = eulerianPath(graph).map((vertex) => vertex.getKey()).join('');
+
+    expect(path).toBe('ABCA');
+    expect(graph.getAllEdges().map((edge) => edge.getKey())).toEqual(['A_B', 'B_C', 'C_A']);
+    expect(vertexA.getNeighbors()).toEqual([vertexB, vertexC]);
+    expect(vertexB.getNeighbors()).toEqual([vertexA, vertexC]);
+    expect(vertexC.getNeighbors()).toEqual([vertexB, vertexA]);
+  });
+
+  it('should throw when the edges are not all connected, and keep them', () => {
+    // Two separate triangles: every degree is even, but no single walk covers
+    // both. It used to fail with a TypeError on an undefined edge.
+    const [vertexA, vertexB, vertexC, vertexD, vertexE, vertexF] = 'ABCDEF'
+      .split('')
+      .map((key) => new GraphVertex(key));
+
+    const graph = new Graph();
+
+    graph
+      .addEdge(new GraphEdge(vertexA, vertexB))
+      .addEdge(new GraphEdge(vertexB, vertexC))
+      .addEdge(new GraphEdge(vertexC, vertexA))
+      .addEdge(new GraphEdge(vertexD, vertexE))
+      .addEdge(new GraphEdge(vertexE, vertexF))
+      .addEdge(new GraphEdge(vertexF, vertexD));
+
+    expect(() => eulerianPath(graph)).toThrow('Eulerian path must have all edges connected');
+    expect(graph.getAllEdges().map((edge) => edge.getKey())).toEqual([
+      'A_B', 'B_C', 'C_A', 'D_E', 'E_F', 'F_D',
+    ]);
+  });
 });

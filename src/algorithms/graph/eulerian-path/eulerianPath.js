@@ -20,8 +20,10 @@ export default function eulerianPath(graph) {
 
   // Set of all not visited edges.
   const notVisitedEdges = Object.create(null);
-  graph.getAllEdges().forEach((vertex) => {
-    notVisitedEdges[vertex.getKey()] = vertex;
+  // The edges in the order the graph has them, to put them back (see below).
+  const graphEdges = graph.getAllEdges();
+  graphEdges.forEach((edge) => {
+    notVisitedEdges[edge.getKey()] = edge;
   });
 
   // Detect whether graph contains Eulerian Circuit or Eulerian Path or none of them.
@@ -59,45 +61,60 @@ export default function eulerianPath(graph) {
   }
 
   // Start traversing the graph.
-  let currentVertex = startVertex;
-  while (Object.values(notVisitedEdges).length) {
-    // Add current vertex to Eulerian path.
-    eulerianPathVertices.push(currentVertex);
-
-    // Detect all bridges in graph.
-    // We need to do it in order to not delete bridges if there are other edges
-    // exists for deletion.
-    const bridges = graphBridges(graph);
-
-    // Peek the next edge to delete from graph.
-    const currentEdges = currentVertex.getEdges();
-    /** @var {GraphEdge} edgeToDelete */
-    let edgeToDelete = null;
-    if (currentEdges.length === 1) {
-      // If there is only one edge left we need to peek it.
-      [edgeToDelete] = currentEdges;
-    } else {
-      // If there are many edges left then we need to peek any of those except bridges.
-      [edgeToDelete] = currentEdges.filter((edge) => !bridges[edge.getKey()]);
-    }
-
-    // Detect next current vertex.
-    if (currentVertex.getKey() === edgeToDelete.startVertex.getKey()) {
-      currentVertex = edgeToDelete.endVertex;
-    } else {
-      currentVertex = edgeToDelete.startVertex;
-    }
-
-    // Delete edge from not visited edges set.
-    delete notVisitedEdges[edgeToDelete.getKey()];
-
-    // If last edge were deleted then add finish vertex to Eulerian Path.
-    if (Object.values(notVisitedEdges).length === 0) {
+  // The walk deletes every edge it takes from the graph, which is the caller's:
+  // it used to come back with no edges at all. Once the walk is over, finished
+  // or not, the graph gets its edges back in their original order.
+  try {
+    let currentVertex = startVertex;
+    while (Object.values(notVisitedEdges).length) {
+      // Add current vertex to Eulerian path.
       eulerianPathVertices.push(currentVertex);
-    }
 
-    // Delete the edge from graph.
-    graph.deleteEdge(edgeToDelete);
+      // Detect all bridges in graph.
+      // We need to do it in order to not delete bridges if there are other edges
+      // exists for deletion.
+      const bridges = graphBridges(graph);
+
+      // Peek the next edge to delete from graph.
+      const currentEdges = currentVertex.getEdges();
+      /** @var {GraphEdge} edgeToDelete */
+      let edgeToDelete = null;
+      if (currentEdges.length === 1) {
+        // If there is only one edge left we need to peek it.
+        [edgeToDelete] = currentEdges;
+      } else {
+        // If there are many edges left then we need to peek any of those except bridges.
+        [edgeToDelete] = currentEdges.filter((edge) => !bridges[edge.getKey()]);
+      }
+
+      // Nowhere to go while edges are still waiting: they are not connected to
+      // this walk (two separate cycles pass the degree checks above), and no
+      // single path covers them. It used to fail with a TypeError on undefined.
+      if (!edgeToDelete) {
+        throw new Error('Eulerian path must have all edges connected');
+      }
+
+      // Detect next current vertex.
+      if (currentVertex.getKey() === edgeToDelete.startVertex.getKey()) {
+        currentVertex = edgeToDelete.endVertex;
+      } else {
+        currentVertex = edgeToDelete.startVertex;
+      }
+
+      // Delete edge from not visited edges set.
+      delete notVisitedEdges[edgeToDelete.getKey()];
+
+      // If last edge were deleted then add finish vertex to Eulerian Path.
+      if (Object.values(notVisitedEdges).length === 0) {
+        eulerianPathVertices.push(currentVertex);
+      }
+
+      // Delete the edge from graph.
+      graph.deleteEdge(edgeToDelete);
+    }
+  } finally {
+    graph.getAllEdges().forEach((edge) => graph.deleteEdge(edge));
+    graphEdges.forEach((edge) => graph.addEdge(edge));
   }
 
   return eulerianPathVertices;
