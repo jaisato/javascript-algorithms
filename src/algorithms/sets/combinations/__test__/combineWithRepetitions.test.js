@@ -56,4 +56,16 @@ describe('combineWithRepetitions', () => {
 
     expect(combinations.length).toBe(expectedNumberOfCombinations);
   });
+
+  it('should give the empty combination for length 0', () => {
+    // From 0 the recursion went on below 1 until the stack overflowed.
+    expect(combineWithRepetitions(['A', 'B'], 0)).toEqual([[]]);
+    expect(combineWithRepetitions([], 0)).toEqual([[]]);
+  });
+
+  it('should throw for a length that is negative or not whole', () => {
+    expect(() => combineWithRepetitions(['A', 'B'], -1)).toThrow('length -1');
+    expect(() => combineWithRepetitions(['A', 'B'], 1.5)).toThrow('length 1.5');
+    expect(() => combineWithRepetitions(['A', 'B'], NaN)).toThrow('length NaN');
+  });
 });

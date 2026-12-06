@@ -65,4 +65,9 @@ describe('permutateWithoutRepetitions', () => {
     const permutations5 = permutateWithoutRepetitions(['A', 'B', 'C', 'D', 'E', 'F']);
     expect(permutations5.length).toBe(factorial(6));
   });
+
+  it('should give the empty permutation of no options', () => {
+    // From no options the recursion never reached one and overflowed the stack.
+    expect(permutateWithoutRepetitions([])).toEqual([[]]);
+  });
 });

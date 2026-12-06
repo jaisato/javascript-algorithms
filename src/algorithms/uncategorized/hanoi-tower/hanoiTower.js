@@ -65,6 +65,17 @@ export default function hanoiTower({
   withPole = new Stack(),
   toPole = new Stack(),
 }) {
+  // The recursion counts the discs down to 1: from 0 it went on below it until
+  // the stack overflowed, and so does a number that is negative or not whole.
+  if (!Number.isInteger(numberOfDiscs) || numberOfDiscs < 0) {
+    throw new Error(`Can't move a tower of ${numberOfDiscs} discs`);
+  }
+
+  // No discs, no moves.
+  if (numberOfDiscs === 0) {
+    return;
+  }
+
   // Each of three poles of Tower of Hanoi puzzle is represented as a stack
   // that might contain elements (discs). Each disc is represented as a number.
   // Larger discs have bigger number equivalent.

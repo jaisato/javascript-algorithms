@@ -3,6 +3,12 @@
  * @return {*[]}
  */
 export default function permutateWithoutRepetitions(permutationOptions) {
+  // No options: one permutation, the empty one (0! = 1). The recursion counted
+  // the options down to one and, from none, never stopped.
+  if (permutationOptions.length === 0) {
+    return [[]];
+  }
+
   if (permutationOptions.length === 1) {
     return [permutationOptions];
   }

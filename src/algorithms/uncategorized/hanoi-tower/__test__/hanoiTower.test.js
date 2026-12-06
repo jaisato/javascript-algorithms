@@ -59,4 +59,23 @@ describe('hanoiTower', () => {
 
     expect(moveCallback).toHaveBeenCalledTimes((2 ** numberOfDiscs) - 1);
   });
+
+  it('should make no moves for a tower of no discs', () => {
+    // From 0 the recursion went on below 1 until the stack overflowed.
+    const moveCallback = jest.fn();
+    const toPole = new Stack();
+
+    hanoiTower({ numberOfDiscs: 0, moveCallback, toPole });
+
+    expect(moveCallback).not.toHaveBeenCalled();
+    expect(toPole.toArray()).toEqual([]);
+  });
+
+  it('should throw for a number of discs that is negative or not whole', () => {
+    const moveCallback = jest.fn();
+
+    expect(() => hanoiTower({ numberOfDiscs: -1, moveCallback })).toThrow('-1 discs');
+    expect(() => hanoiTower({ numberOfDiscs: 2.5, moveCallback })).toThrow('2.5 discs');
+    expect(moveCallback).not.toHaveBeenCalled();
+  });
 });
