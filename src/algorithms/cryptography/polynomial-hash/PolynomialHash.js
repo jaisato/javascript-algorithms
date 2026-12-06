@@ -49,11 +49,18 @@ export default class PolynomialHash {
   roll(prevHash, prevWord, newWord) {
     let hash = prevHash;
 
-    const prevValue = this.charToNumber(prevWord[0]);
-    const newValue = this.charToNumber(newWord[newWord.length - 1]);
+    // By code points, as hash() reads a word. By UTF-16 code units, a character
+    // outside the BMP (an emoji, U+20000) counted twice in the length and was
+    // valued by halves, so the rolled hash no longer matched hash() of the new
+    // word.
+    const prevChars = Array.from(prevWord);
+    const newChars = Array.from(newWord);
+
+    const prevValue = this.charToNumber(prevChars[0]);
+    const newValue = this.charToNumber(newChars[newChars.length - 1]);
 
     let prevValueMultiplier = 1;
-    for (let i = 1; i < prevWord.length; i += 1) {
+    for (let i = 1; i < prevChars.length; i += 1) {
       prevValueMultiplier *= this.base;
       prevValueMultiplier %= this.modulus;
     }

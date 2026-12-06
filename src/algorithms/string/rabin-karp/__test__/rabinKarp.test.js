@@ -37,7 +37,24 @@ describe('rabinKarp', () => {
   it('should work with UTF symbols', () => {
     expect(rabinKarp('a\u{ffff}', '\u{ffff}')).toBe(1);
     expect(rabinKarp('\u0000耀\u0000', '耀\u0000')).toBe(1);
-    // @TODO: Provide Unicode support.
-    // expect(rabinKarp('a\u{20000}', '\u{20000}')).toBe(1);
+    expect(rabinKarp('a\u{20000}', '\u{20000}')).toBe(1);
+  });
+
+  it('should find words around characters outside the BMP', () => {
+    // An emoji is two UTF-16 code units. Frames used to move by code units,
+    // and every search in a text with one came back -1.
+    expect(rabinKarp('ab😀', '😀')).toBe(2);
+    expect(rabinKarp('a😀b', '😀b')).toBe(1);
+    expect(rabinKarp('ab😀c', 'b😀c')).toBe(1);
+    expect(rabinKarp('😀x😀a', '😀a')).toBe(3);
+    expect(rabinKarp('😀😀a', 'a')).toBe(4);
+    expect(rabinKarp('😀😀a', '😃')).toBe(-1);
+    // The position is in UTF-16 code units, as indexOf gives it.
+    ['😀😀a', 'x\u{20000}yz\u{20005}'].forEach((text) => {
+      Array.from(text).forEach((char, index, chars) => {
+        const word = chars.slice(index).join('');
+        expect(rabinKarp(text, word)).toBe(text.indexOf(word));
+      });
+    });
   });
 });
